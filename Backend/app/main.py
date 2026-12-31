@@ -50,7 +50,6 @@ app.add_middleware(
 
 # --------------------------------------------------
 # Shared JSON scheme data loader
-# Used by the chatbot and JSON endpoint
 # --------------------------------------------------
 
 def load_schemes():
@@ -149,7 +148,6 @@ def get_schemes():
 
 # --------------------------------------------------
 # PostgreSQL: search schemes
-# Keep this static route before /schemes/{scheme_id}
 # --------------------------------------------------
 
 @app.get("/schemes/search")
@@ -222,6 +220,21 @@ def match_schemes(stage: str, business_type: str):
 
 
 # --------------------------------------------------
+# Read schemes directly from JSON
+# IMPORTANT: Must be before /schemes/{scheme_id}
+# --------------------------------------------------
+
+@app.get("/schemes/json")
+def get_json_schemes():
+    schemes = load_schemes()
+
+    return {
+        "total": len(schemes),
+        "schemes": schemes,
+    }
+
+
+# --------------------------------------------------
 # PostgreSQL: retrieve one scheme by ID
 # --------------------------------------------------
 
@@ -260,9 +273,8 @@ def get_scheme_by_id(scheme_id: str):
 
 
 # --------------------------------------------------
-# PostgreSQL: personalised eligibility matching
+# Personalised eligibility matching
 # --------------------------------------------------
-
 
 @app.post("/eligibility-check")
 def eligibility_check(profile: UserProfile):
@@ -303,7 +315,9 @@ def eligibility_check(profile: UserProfile):
                 schemes = cur.fetchall()
 
     except psycopg.Error:
-        logging.exception("Could not retrieve schemes for eligibility matching")
+        logging.exception(
+            "Could not retrieve schemes for eligibility matching"
+        )
         raise HTTPException(
             status_code=500,
             detail="Could not retrieve schemes for matching.",
@@ -316,7 +330,6 @@ def eligibility_check(profile: UserProfile):
         scheme_id = str(scheme.get("scheme_id", ""))
         rules = scheme.get("eligibility_rules")
 
-        # Full scoring for schemes with structured rules.
         if rules:
             evaluation = check_scheme_eligibility(
                 applicant_profile,
@@ -337,7 +350,6 @@ def eligibility_check(profile: UserProfile):
             })
             continue
 
-        # Preliminary matching for schemes without structured rules.
         matched, reasons = profile_matches_scheme(
             applicant_profile,
             scheme,
@@ -346,10 +358,6 @@ def eligibility_check(profile: UserProfile):
         if not matched:
             continue
 
-        # Demo placeholder: only MH002 receives its full assessment
-        # once its structured rules have been added to PostgreSQL.
-        # Other preliminary matches receive a clearly labelled
-        # placeholder, not a calculated eligibility score.
         is_prototype_scheme = scheme_id == "MH002"
 
         results.append({
@@ -392,21 +400,6 @@ def eligibility_check(profile: UserProfile):
     }
 
 
-
-# --------------------------------------------------
-# Read schemes directly from JSON
-# --------------------------------------------------
-
-@app.get("/schemes/json")
-def get_json_schemes():
-    schemes = load_schemes()
-
-    return {
-        "total": len(schemes),
-        "schemes": schemes,
-    }
-
-
 # --------------------------------------------------
 # Groq-powered CivicEase chatbot
 # --------------------------------------------------
@@ -418,10 +411,9 @@ def chat(request: ChatRequest):
     if not api_key:
         raise HTTPException(
             status_code=500,
-            detail="GROQ_API_KEY is missing from Backend/.env",
+            detail="GROQ_API_KEY is missing from environment variables.",
         )
 
-    # Keep the chatbot's existing JSON-based data source.
     schemes = load_schemes()
 
     language_names = {
