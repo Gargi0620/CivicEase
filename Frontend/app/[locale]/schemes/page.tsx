@@ -1,8 +1,8 @@
-"use client";
-import ChatbotWidget from "../../../components/ChatbotWidget";
+﻿"use client";
+import ChatbotWidget from "../../../components/ChatbotWidget";
 import "./schemes.css";
-
-import { Fragment, useEffect, useMemo, useState } from "react";
+
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Search,
@@ -14,6 +14,8 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import Link from "next/link";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 type Scheme = {
   id?: string | number;
@@ -57,7 +59,7 @@ function formatValue(value: unknown): string {
         ([key, item]) =>
           `${key.replace(/_/g, " ")}: ${formatValue(item)}`
       )
-      .join(" · ");
+      .join(" Â· ");
   }
 
   return String(value);
@@ -108,7 +110,7 @@ export default function BrowseSchemesPage() {
 
         // Read the local JSON dataset, not PostgreSQL.
         const response = await fetch(
-          "http://127.0.0.1:8000/schemes",
+          `${API_BASE}/schemes`,
           {
             signal: controller.signal,
           }
@@ -421,7 +423,7 @@ export default function BrowseSchemesPage() {
       </section>
 
       <footer className="browse-footer">
-        <span>CivicEase · Maharashtra</span>
+        <span>CivicEase Â· Maharashtra</span>
         <span>
           Always verify scheme details with the official department.
         </span>
@@ -430,3 +432,6 @@ export default function BrowseSchemesPage() {
     </main>
   );
 }
+
+
+

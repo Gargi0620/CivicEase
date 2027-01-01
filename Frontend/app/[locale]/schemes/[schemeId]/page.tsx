@@ -1,9 +1,9 @@
-
+﻿
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   ExternalLink,
@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import ChatbotWidget from "../../../../components/ChatbotWidget";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
 type RuleResult = {
   field?: string;
   reason?: string;
@@ -77,7 +79,7 @@ function formatValue(value: unknown): string {
         const readableKey = key.replace(/_/g, " ");
         return `${readableKey}: ${formatValue(item)}`;
       })
-      .join(" · ");
+      .join(" Â· ");
   }
 
   return String(value);
@@ -150,7 +152,7 @@ export default function SchemeDetailsPage() {
         setError("");
 
         const response = await fetch(
-          `http://127.0.0.1:8000/schemes/${encodeURIComponent(schemeId)}`,
+          `${API_BASE}/schemes/${encodeURIComponent(schemeId)}`,
           { signal: controller.signal }
         );
 
@@ -173,7 +175,7 @@ export default function SchemeDetailsPage() {
           if (storedProfile) {
             const parsed = JSON.parse(storedProfile);
             const responseMatch = await fetch(
-              "http://127.0.0.1:8000/eligibility-check",
+              `${API_BASE}/eligibility-check`,
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -286,7 +288,7 @@ export default function SchemeDetailsPage() {
           <Landmark size={24} />
           <span>
             <strong>CivicEase</strong>
-            <small>MAHARASHTRA · WOMEN ENTREPRENEURS</small>
+            <small>MAHARASHTRA Â· WOMEN ENTREPRENEURS</small>
           </span>
         </Link>
 
@@ -333,7 +335,7 @@ export default function SchemeDetailsPage() {
                 <span>
                   {scheme.score_label ||
                     (isPlaceholder
-                      ? "Preliminary profile match · Demo estimate"
+                      ? "Preliminary profile match Â· Demo estimate"
                       : "Match with configured requirements")}
                 </span>
               </div>
@@ -461,3 +463,7 @@ export default function SchemeDetailsPage() {
     </main>
   );
 }
+
+
+
+
